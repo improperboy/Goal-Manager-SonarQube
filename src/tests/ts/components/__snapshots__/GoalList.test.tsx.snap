@@ -1,0 +1,18 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`GoalList (TypeScript) matches snapshot 1`] = `
+<div
+  class="space-y-4"
+>
+  <div
+    data-testid="goal-item"
+  >
+    Learn React
+  </div>
+  <div
+    data-testid="goal-item"
+  >
+    Ship App
+  </div>
+</div>
+`;
