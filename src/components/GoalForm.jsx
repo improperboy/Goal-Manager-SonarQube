@@ -39,8 +39,7 @@ const GoalForm = ({ onAddGoal, onClose, editGoal = null, onUpdateGoal = null }) 
     const newErrors = {};
     if (!title.trim()) {
       newErrors.title = 'Title is required';
-    }
-    if (title.trim().length < 3) {
+    } else if (title.trim().length < 3) {
       newErrors.title = 'Title must be at least 3 characters';
     }
     return newErrors;

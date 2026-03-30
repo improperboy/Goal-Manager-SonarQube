@@ -1,19 +1,37 @@
 import { CheckCircle, Trash2, Edit2, Circle } from 'lucide-react';
 
+// Constants for date calculations
+const MS_PER_DAY = 1000 * 60 * 60 * 24;
+
 const GoalItem = ({ goal, onDelete, onToggleComplete, onEdit }) => {
-  const isOverdue = goal.dueDate && new Date(goal.dueDate) < new Date() && !goal.completed;
-  const daysUntilDue = goal.dueDate
-    ? Math.ceil((new Date(goal.dueDate) - new Date()) / (1000 * 60 * 60 * 24))
+  const now = new Date();
+  const goalDueDate = goal.dueDate ? new Date(goal.dueDate) : null;
+  const isOverdue = goalDueDate && goalDueDate < now && !goal.completed;
+  const daysUntilDue = goalDueDate
+    ? Math.ceil((goalDueDate - now) / MS_PER_DAY)
     : null;
 
-  const formatDate = (dateString) => {
-    if (!dateString) return null;
-    const date = new Date(dateString);
+  const formatDate = (dateToFormat) => {
+    if (!dateToFormat) return '';
+    const date = new Date(dateToFormat);
     return date.toLocaleDateString('en-US', { 
       year: 'numeric', 
       month: 'short', 
       day: 'numeric' 
     });
+  };
+
+  const getBadgeClasses = () => {
+    if (goal.completed) {
+      return 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200';
+    }
+    if (isOverdue) {
+      return 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200';
+    }
+    if (daysUntilDue <= 3) {
+      return 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200';
+    }
+    return 'bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200';
   };
 
   return (
@@ -25,6 +43,7 @@ const GoalItem = ({ goal, onDelete, onToggleComplete, onEdit }) => {
       <div className="flex items-start gap-4">
         <button
           onClick={() => onToggleComplete(goal.id)}
+          aria-label={goal.completed ? 'Mark as incomplete' : 'Mark as complete'}
           className={`flex-shrink-0 mt-1 transition-colors ${
             goal.completed
               ? 'text-green-500 hover:text-green-600'
@@ -62,15 +81,7 @@ const GoalItem = ({ goal, onDelete, onToggleComplete, onEdit }) => {
           <div className="flex flex-wrap items-center gap-3 mt-3">
             {goal.dueDate && (
               <div
-                className={`text-xs font-medium px-3 py-1 rounded-full ${
-                  isOverdue && !goal.completed
-                    ? 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200'
-                    : goal.completed
-                    ? 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200'
-                    : daysUntilDue <= 3
-                    ? 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200'
-                    : 'bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200'
-                }`}
+                className={`text-xs font-medium px-3 py-1 rounded-full ${getBadgeClasses()}`}
               >
                 📅 {formatDate(goal.dueDate)}
                 {daysUntilDue !== null && !goal.completed && (
@@ -94,19 +105,19 @@ const GoalItem = ({ goal, onDelete, onToggleComplete, onEdit }) => {
           <button
             onClick={() => onEdit(goal)}
             disabled={goal.completed}
+            aria-label="Edit goal"
             className={`p-2 rounded-lg transition-colors ${
               goal.completed
                 ? 'text-gray-400 cursor-not-allowed'
                 : 'text-blue-500 hover:bg-blue-100 dark:hover:bg-blue-900 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300'
             }`}
-            title="Edit goal"
           >
-            <Edit2 size={18} />
+            <Edit2 size={18} aria-hidden="true" />
           </button>
           <button
             onClick={() => onDelete(goal.id)}
+            aria-label="Delete goal"
             className="p-2 text-red-500 hover:bg-red-100 dark:hover:bg-red-900 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 rounded-lg transition-colors"
-            title="Delete goal"
           >
             <Trash2 size={18} />
           </button>
