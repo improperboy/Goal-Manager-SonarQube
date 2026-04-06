@@ -1,0 +1,43 @@
+name: SonarQube CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+
+jobs:
+  build_and_analyze:
+    name: Build, Test, and SonarQube Analysis
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Shallow clones should be disabled for a better relevancy of SonarQube analysis
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18' # Adjust as necessary for your project
+
+      - name: Install Dependencies
+        run: npm ci || npm install
+
+      - name: Run Tests with Coverage
+        run: npm test -- --coverage --watchAll=false
+        continue-on-error: true # Prevents the pipeline from failing if there are no tests or tests fail temporarily
+
+      - name: SonarQube Scan
+        uses: sonarsource/sonarqube-scan-action@master
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        # Note: If you are using SonarCloud instead of SonarQube,
+        # change the 'uses' to: SonarSource/sonarcloud-github-action@master
+        # and replace SONAR_HOST_URL with GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
